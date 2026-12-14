@@ -70,6 +70,7 @@
           var lines = [];
           lines.push(c.databaseUrlFound && c.databaseTokenFound ? "Database settings: found" : "Database settings: NOT found (connect the database to this project, then redeploy)");
           lines.push("Database status: " + c.databaseStatus);
+          if (c.hint) lines.push("HINT: " + c.hint);
           lines.push("PIN setting in Vercel: " + (c.pinSet ? "set" : "not set (PIN is 1234)"));
           box.innerHTML = esc(box.textContent) + "<br><small>" + lines.map(esc).join("<br>") + "</small>";
         }).catch(function () {});

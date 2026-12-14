@@ -3,6 +3,18 @@
  * Every device reads and writes the same applications through this one endpoint.
  * Needs a free Upstash Redis database connected to the Vercel project (see SETUP.md).
  */
+// Cleans common copy/paste mistakes in the URL and token.
+function normalise(url, token) {
+  const strip = (v) => String(v || "").trim().replace(/^["'`]+|["'`,;]+$/g, "").trim();
+  url = strip(url); token = strip(token).replace(/^Bearer\s+/i, "");
+  // full Redis address like rediss://default:TOKEN@host.upstash.io:6379 -> REST address (+ token)
+  const m = url.match(/^rediss?:\/\/(?:[^:@\/]*:([^@]*)@)?([^:\/\s]+)/i);
+  if (m) { if (!token && m[1]) token = m[1]; url = "https://" + m[2]; }
+  if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+  url = url.replace(/\/+$/, "");
+  return { url, token };
+}
+
 // Finds the database connection even if Vercel added a prefix (e.g. STORAGE_KV_REST_API_URL).
 let SET = {};
 try { SET = require("./_settings.js") || {}; } catch (err) { SET = {}; }
@@ -17,7 +29,7 @@ function conn() {
   }
   url = url || String(SET.REDIS_URL || "");
   token = token || String(SET.REDIS_TOKEN || "");
-  return { url: url.trim(), token: token.trim() };
+  return normalise(url, token);
 }
 const URL_ENV = () => conn().url;
 const TOKEN_ENV = () => conn().token;
@@ -71,11 +83,18 @@ module.exports = async (req, res) => {
   const wantsCheck = req.method === "GET" && String((req.query && req.query.check) || new URL(req.url, "http://x").searchParams.get("check") || "") === "1";
   if (wantsCheck) {
     const names = Object.keys(process.env).filter((k) => /REDIS|KV_|UPSTASH|STORAGE|DASHBOARD_PIN/.test(k));
-    let reach = "not tried";
+    let reach = "not tried"; let hint = "";
     if (URL_ENV() && TOKEN_ENV()) {
-      try { reach = (await redis(["PING"])) === "PONG" ? "connected OK" : "unexpected reply"; } catch (e) { reach = "connection failed: " + String(e.message || e).slice(0, 120); }
+      try { reach = (await redis(["PING"])) === "PONG" ? "connected OK" : "unexpected reply"; }
+      catch (e) {
+        const msg = String((e && e.message) || e) + " " + String((e && e.cause && (e.cause.code || e.cause.message)) || "");
+        reach = "connection failed: " + msg.trim().slice(0, 140);
+        if (/WRONGPASS|unauthor|invalid|denied|NOPERM|forbidden|401|403/i.test(msg)) hint = "The token is not accepted. In Upstash, copy the REST TOKEN (not the read-only token) from the REST API section.";
+        else if (/ENOTFOUND|EAI_AGAIN|invalid url|fetch failed|ECONNREFUSED|ETIMEDOUT/i.test(msg)) hint = "The URL cannot be reached. It must be the REST URL from Upstash (looks like https://something.upstash.io).";
+        else hint = "Check that the URL and token come from the SAME Upstash database.";
+      }
     }
-    return send({ api: "running", databaseUrlFound: !!URL_ENV(), databaseTokenFound: !!TOKEN_ENV(), databaseStatus: reach, pinSet: !!(process.env.DASHBOARD_PIN || SET.PIN), settingNamesSeen: names });
+    return send({ api: "running", databaseUrlFound: !!URL_ENV(), databaseTokenFound: !!TOKEN_ENV(), databaseStatus: reach, hint, pinSet: !!(process.env.DASHBOARD_PIN || SET.PIN), settingNamesSeen: names });
   }
 
   if (!URL_ENV() || !TOKEN_ENV()) return send({ ok: false, error: "storage-not-configured" });
