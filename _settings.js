@@ -3,5 +3,5 @@
 module.exports = {
   REDIS_URL: "",    //"https://sound-parakeet-255094.upstash.io"
   REDIS_TOKEN: "",  // "********"
-  PIN: ""           // 2211
+  PIN: ""           // 1234
 };
