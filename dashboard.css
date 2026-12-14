@@ -1,0 +1,111 @@
+/* Dashboard styles (scoped so they don't affect the form) */
+#dashView {
+  --brown: #5b2f1c;
+  --brown-dark: #3a2218;
+  --orange: #e5891b;
+  --bg: #f6efe8;
+  --ink: #2a1a12;
+  --muted: #7a665a;
+  --line: #e8dcd0;
+  --green: #1f8a4c;
+}
+#dashView * { box-sizing: border-box; }
+#dashView { margin: 0; font-family: "Lora", Georgia, serif; background: var(--bg); color: var(--ink); }
+#dashView [hidden] { display: none !important; }
+#dashView .btn {
+  font: inherit; font-size: 14px; padding: 9px 15px; border-radius: 8px;
+  border: 1px solid transparent; cursor: pointer; text-decoration: none; display: inline-block;
+  transition: background .15s, transform .1s;
+}
+#dashView .btn:active { transform: translateY(1px); }
+#dashView .btn.primary { background: var(--orange); color: #2a1200; font-weight: 600; }
+#dashView .btn.primary:hover { background: #f09a2e; }
+#dashView .btn.ghost { background: #fff; color: var(--brown); border-color: var(--line); }
+#dashView .btn.ghost:hover { background: #fbf1e6; }
+#dashView .btn.danger { background: #fff; color: #b3261e; border-color: #e6b8b4; }
+#dashView .btn.danger:hover { background: #fdeceb; }
+#dashView .gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, #3a2218, #5b2f1c); }
+#dashView .gate-card { background: #fff; border-radius: 14px; padding: 30px 28px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+#dashView .gate-card h1 { margin: 0; font-family: "Playfair Display", serif; color: var(--brown); font-size: 26px; }
+#dashView .gate-card p { margin: 4px 0 18px; color: var(--muted); font-size: 14px; }
+#dashView .gate-card input { width: 100%; font: inherit; font-size: 18px; text-align: center; padding: 11px; border: 1.5px solid var(--line); border-radius: 8px; margin-bottom: 12px; letter-spacing: 4px; }
+#dashView .gate-card input:focus { outline: none; border-color: var(--orange); }
+#dashView .gate-card .btn { width: 100%; }
+#dashView .gate-card .gate-err { color: #b3261e; min-height: 18px; margin: 10px 0 0; font-size: 13px; }
+#dashView .app { max-width: 1180px; margin: 0 auto; padding: 22px 16px 60px; }
+#dashView .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+#dashView .top h1 { margin: 0; font-family: "Playfair Display", serif; color: var(--brown); font-size: 28px; }
+#dashView .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+#dashView .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+#dashView .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+#dashView .stat { background: #fff; border-radius: 12px; padding: 16px 18px; border-left: 5px solid var(--orange); box-shadow: 0 2px 10px rgba(60,30,10,.06); }
+#dashView .stat b { display: block; font-size: 32px; font-family: "Playfair Display", serif; color: var(--brown); line-height: 1.1; }
+#dashView .stat span { font-size: 13px; color: var(--muted); }
+#dashView .stat.warn { border-left-color: #c0392b; }
+#dashView .stat.ok { border-left-color: var(--green); }
+#dashView .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(60,30,10,.06); }
+#dashView .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--brown); }
+#dashView .card h2.mt { margin-top: 20px; }
+#dashView .charts { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; margin-bottom: 14px; }
+#dashView .bar-row { display: grid; grid-template-columns: 150px 1fr 30px; align-items: center; gap: 10px; margin: 7px 0; font-size: 13.5px; }
+#dashView .bar-track { background: #f4ebe2; border-radius: 6px; height: 12px; overflow: hidden; }
+#dashView .bar-fill { height: 100%; background: linear-gradient(90deg, var(--brown), var(--orange)); border-radius: 6px; transition: width .4s; }
+#dashView .bar-row em { font-style: normal; text-align: right; font-weight: 600; }
+#dashView .muted { color: var(--muted); font-size: 13px; }
+#dashView .toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+#dashView .toolbar input, #dashView .toolbar select { font: inherit; font-size: 14px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
+#dashView .toolbar input { flex: 1; min-width: 200px; }
+#dashView .toolbar input:focus, #dashView .toolbar select:focus { outline: none; border-color: var(--orange); }
+#dashView .table-wrap { overflow-x: auto; }
+#dashView table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 820px; }
+#dashView th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+#dashView td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+#dashView tbody tr { cursor: pointer; }
+#dashView tbody tr:hover { background: #fdf7f0; }
+#dashView td.fn { font-weight: 600; color: var(--brown); white-space: nowrap; }
+#dashView .who { display: flex; align-items: center; gap: 10px; }
+#dashView .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--brown); color: #fff; display: grid; place-items: center; font-weight: 600; flex: none; overflow: hidden; }
+#dashView .avatar img { width: 100%; height: 100%; object-fit: cover; }
+#dashView .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+#dashView .badge.pending { background: #fdf0d9; color: #a15c00; }
+#dashView .badge.signed { background: #def3e6; color: var(--green); }
+#dashView .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+#dashView .chip { background: #f4ebe2; color: var(--brown); font-size: 12px; padding: 2px 8px; border-radius: 6px; }
+#dashView .empty { text-align: center; color: var(--muted); padding: 30px 10px 14px; margin: 0; }
+#dashView dialog { border: 0; border-radius: 14px; padding: 0; max-width: 560px; width: calc(100% - 24px); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+#dashView dialog::backdrop { background: rgba(30,15,8,.55); }
+#dashView .dlg { padding: 22px; max-height: 88vh; overflow-y: auto; }
+#dashView .dlg-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+#dashView .dlg-photo { width: 76px; height: 86px; border: 2px solid #222; background: #fff; object-fit: cover; flex: none; display: grid; place-items: center; font-size: 11px; color: var(--muted); }
+#dashView .dlg h3 { margin: 0; font-family: "Playfair Display", serif; font-size: 22px; color: var(--brown); }
+#dashView .dlg .fno { font-size: 13px; color: var(--muted); }
+#dashView .kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 14px; margin: 12px 0; }
+#dashView .kv dt { color: var(--muted); }
+#dashView .kv dd { margin: 0; word-break: break-word; }
+#dashView .dlg h4 { margin: 16px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--brown); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+#dashView .dlg-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+#dashView .dlg-actions .spacer { flex: 1; }
+#dashView .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 30px); background: var(--brown-dark); color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; z-index: 50; }
+#dashView .toast.show { opacity: 1; transform: translate(-50%, 0); }
+#dashView .toast.error { background: #a82a1d; }
+@media (max-width: 800px) {
+#dashView .stats { grid-template-columns: repeat(2, 1fr); }
+#dashView .charts { grid-template-columns: 1fr; }
+#dashView .bar-row { grid-template-columns: 110px 1fr 28px; }
+#dashView .kv { grid-template-columns: 100px 1fr; }
+
+
+}
+@media print {
+#dashView { background: #fff; }
+#dashView .top-actions, #dashView .toolbar, #dashView .gate, #dashView .charts, #dashView .toast { display: none !important; }
+#dashView .card, #dashView .stat { box-shadow: none; border: 1px solid #ddd; }
+#dashView tbody tr { cursor: default; }
+#dashView * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+
+}
+
+
+#dashView { min-height: calc(100vh - 60px); }
+#dashView .gate { min-height: calc(100vh - 60px); }
