@@ -4,6 +4,9 @@
  * Needs a free Upstash Redis database connected to the Vercel project (see SETUP.md).
  */
 // Finds the database connection even if Vercel added a prefix (e.g. STORAGE_KV_REST_API_URL).
+let SET = {};
+try { SET = require("./_settings.js") || {}; } catch (err) { SET = {}; }
+
 function conn() {
   const e = process.env;
   let url = e.KV_REST_API_URL || e.UPSTASH_REDIS_REST_URL || "";
@@ -12,11 +15,13 @@ function conn() {
     if (!url && /(REST_API_URL|REST_URL)$/.test(k) && /^https?:\/\//.test(e[k] || "")) url = e[k];
     if (!token && /(REST_API_TOKEN|REST_TOKEN)$/.test(k) && !/READ_ONLY/.test(k)) token = e[k];
   }
+  url = url || String(SET.REDIS_URL || "");
+  token = token || String(SET.REDIS_TOKEN || "");
   return { url: url.trim(), token: token.trim() };
 }
 const URL_ENV = () => conn().url;
 const TOKEN_ENV = () => conn().token;
-const PIN = () => String(process.env.DASHBOARD_PIN || "1234");
+const PIN = () => String(process.env.DASHBOARD_PIN || SET.PIN || "1234");
 const HASH = "cb:submissions";
 
 async function redis(cmd) {
@@ -70,7 +75,7 @@ module.exports = async (req, res) => {
     if (URL_ENV() && TOKEN_ENV()) {
       try { reach = (await redis(["PING"])) === "PONG" ? "connected OK" : "unexpected reply"; } catch (e) { reach = "connection failed: " + String(e.message || e).slice(0, 120); }
     }
-    return send({ api: "running", databaseUrlFound: !!URL_ENV(), databaseTokenFound: !!TOKEN_ENV(), databaseStatus: reach, pinSet: !!process.env.DASHBOARD_PIN, settingNamesSeen: names });
+    return send({ api: "running", databaseUrlFound: !!URL_ENV(), databaseTokenFound: !!TOKEN_ENV(), databaseStatus: reach, pinSet: !!(process.env.DASHBOARD_PIN || SET.PIN), settingNamesSeen: names });
   }
 
   if (!URL_ENV() || !TOKEN_ENV()) return send({ ok: false, error: "storage-not-configured" });
